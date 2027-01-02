@@ -53,5 +53,27 @@ writes to one open file on a real camera and SD durability remain unverified.
 The component cannot cancel an outstanding device operation or recover a
 stuck driver. Never treat a timeout as permission to remove power.
 
+## Follow-up with the compiled card application
+
+The newer private test runs the UI and lamp entry points from a complete
+card file in Unicorn. The two builds were byte-identical. The test starts
+at those entry points, skipping the boot sequence. Flash contents include
+synthetic calibration data. The file services and clock are simulated.
+
+All eleven cases passed. The normal case produced two identical 64 MiB
+outputs. Both the project checker and helper accepted the pair. Flipping
+one bit in the first copy caused the helper to reject it. Other cases
+covered a lost open, write or close response, an existing path, an open
+error, a source read error, short output, a failed write, a pending photo
+and a failed close. With no response to write 99, the UI call returned
+after the deadline. Delivering that response later led only to cleanup.
+
+In this integration the UI task sleeps in short intervals while waiting
+for file operations. Other tasks can run during these waits. The UI itself
+can stay occupied for the duration of a successful copy. A blocked service
+submission or source read can still prevent a return. Neither the real
+scheduler nor the actual camera filesystem was tested. This is a software
+result only. The original stall on hardware remains unexplained.
+
 Original work prepared with OpenAI Codex. The two C files are released under
 [GPL version 2 only](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html).
